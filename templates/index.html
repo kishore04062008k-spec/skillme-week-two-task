@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SkillMe Week 2 | Notes</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <main>
+    <h1>SkillMe Week 2 Notes</h1>
+    <p>Flask + PostgreSQL + Docker Compose</p>
+
+    <form id="note-form">
+      <label for="title">Title</label>
+      <input id="title" placeholder="Enter a title" required>
+
+      <label for="content">Content</label>
+      <textarea id="content" rows="4"
+        placeholder="Write your note"></textarea>
+
+      <button type="submit">Save note</button>
+    </form>
+
+    <p id="message" role="status"></p>
+    <h2>Saved notes</h2>
+    <ul id="notes"></ul>
+  </main>
+
+  <script>
+    const form = document.getElementById("note-form");
+    const list = document.getElementById("notes");
+    const message = document.getElementById("message");
+
+    async function loadNotes() {
+      const response = await fetch("/notes");
+      if (!response.ok) throw new Error("Could not load notes");
+      const data = await response.json();
+
+      list.replaceChildren();
+      for (const note of data.notes) {
+        const item = document.createElement("li");
+        item.textContent = `${note.title}: ${note.content}`;
+        list.appendChild(item);
+      }
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      try {
+        const response = await fetch("/notes", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({
+            title: document.getElementById("title").value,
+            content: document.getElementById("content").value
+          })
+        });
+        if (!response.ok) throw new Error("Could not save note");
+        form.reset();
+        message.textContent = "Note saved.";
+        await loadNotes();
+      } catch (error) {
+        message.textContent = error.message;
+      }
+    });
+
+    loadNotes().catch(error => message.textContent = error.message);
+  </script>
+</body>
+</html>
