@@ -1,224 +1,110 @@
-# \# SkillMe Week 2 – Docker Compose \& PostgreSQL
+# SkillMe Week 2 – Docker Compose & PostgreSQL
 
-# 
+A containerized notes web application built for Week 2 of my SkillMe DevOps internship. The project uses Docker Compose to run a Flask application and a PostgreSQL database together. Notes are stored in a named Docker volume so they remain available after the containers are stopped and recreated.
 
-# A containerized notes web application built with Flask and PostgreSQL for my SkillMe DevOps internship. Docker Compose runs the application and database together, with a named volume to keep notes after containers are removed or restarted.
+## Tech stack
 
-# 
+- Python, Flask and Gunicorn
+- PostgreSQL 17
+- Docker and Docker Compose
+- HTML and CSS
 
-# \## Tech stack
+## Features
 
-# 
+- Create and view notes in a web interface.
+- Store notes in PostgreSQL.
+- Start both services with one Docker Compose command.
+- Wait for the database health check before starting the application.
+- Persist database data using a named volume.
+- Configure database credentials through environment variables.
 
-# \- Python, Flask and Gunicorn
+## Project structure
 
-# \- PostgreSQL 17
+```text
+skillme-week-two-task/
+├── app.py
+├── Dockerfile
+├── docker-compose.yml
+├── requirements.txt
+├── .env.example
+├── .gitignore
+├── .dockerignore
+├── README.md
+├── templates/
+│   └── index.html
+└── static/
+    └── css/
+        └── style.css
+```
 
-# \- Docker and Docker Compose
+## Run locally
 
-# \- HTML and CSS
+Install Git and Docker Desktop with Docker Compose, then start Docker Desktop.
 
-# 
+### 1. Clone the repository
 
-# \## Project structure
+```powershell
+git clone https://github.com/kishore04062008k-spec/skillme-week-two-task.git
+cd skillme-week-two-task
+```
 
-# 
+### 2. Configure the environment
 
-# ```text
+```powershell
+Copy-Item .env.example .env
+notepad .env
+```
 
-# skillme-week-two-task/
+Set a local database password in `.env`. Keep the real `.env` file out of Git and the Docker build context.
 
-# ├── app.py
+### 3. Build and start the services
 
-# ├── Dockerfile
+```powershell
+docker compose config --quiet
+docker compose up --build -d
+docker compose ps
+```
 
-# ├── docker-compose.yml
+Open [http://localhost:8000](http://localhost:8000) to create and view notes.
 
-# ├── requirements.txt
+## API endpoints
 
-# ├── .env.example
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| GET | `/` | Open the notes interface |
+| GET | `/notes` | Retrieve notes |
+| POST | `/notes` | Create a note |
+| GET | `/health` | Check application health |
 
-# ├── .gitignore
+## Verify data persistence
 
-# ├── .dockerignore
+Create a note in the browser, then recreate the containers:
 
-# ├── templates/
+```powershell
+docker compose down
+docker compose up -d
+```
 
-# │   └── index.html
+Refresh the page and confirm that the note is still there. The named volume survives `docker compose down`.
 
-# └── static/
+## View logs
 
-# &#x20;   └── css/
+```powershell
+docker compose logs -f
+```
 
-# &#x20;       └── style.css
+## Stop the application
 
-# ```
+```powershell
+docker compose down
+```
 
-# 
+To delete the database volume and all stored notes, run `docker compose down -v`. Only use this command if you intend to remove the data.
 
-# \## Features
+## What I learned
 
-# 
-
-# \- View and create notes through a web interface.
-
-# \- Store notes in PostgreSQL.
-
-# \- Run both services with a single Docker Compose command.
-
-# \- Persist database data using a named volume.
-
-# \- Check database health before starting the application.
-
-# \- Configure database credentials through environment variables.
-
-# 
-
-# \## Getting started
-
-# 
-
-# \### Prerequisites
-
-# 
-
-# \- Docker Desktop with Docker Compose
-
-# \- Git
-
-# 
-
-# \### 1. Clone the repository
-
-# 
-
-# ```powershell
-
-# git clone https://github.com/kishore04062008k-spec/skillme-week-two-task.git
-
-# cd skillme-week-two-task
-
-# ```
-
-# 
-
-# \### 2. Configure environment variables
-
-# 
-
-# ```powershell
-
-# Copy-Item .env.example .env
-
-# notepad .env
-
-# ```
-
-# 
-
-# Set a local database password in `.env`. This file is ignored by Git and excluded from the Docker build context. Do not commit real credentials.
-
-# 
-
-# \### 3. Build and start the services
-
-# 
-
-# ```powershell
-
-# docker compose config --quiet
-
-# docker compose up --build -d
-
-# docker compose ps
-
-# ```
-
-# 
-
-# Open \[http://localhost:8000](http://localhost:8000) to use the application.
-
-# 
-
-# \## Application endpoints
-
-# 
-
-# | Method | Endpoint | Purpose |
-
-# |---|---|---|
-
-# | GET | `/` | Open the notes interface |
-
-# | GET | `/notes` | Retrieve notes |
-
-# | POST | `/notes` | Create a note |
-
-# | GET | `/health` | Check application health |
-
-# 
-
-# \## Verify data persistence
-
-# 
-
-# Create a note in the browser, then run:
-
-# 
-
-# ```powershell
-
-# docker compose down
-
-# docker compose up -d
-
-# ```
-
-# 
-
-# Refresh the page and confirm the note is still present. The named PostgreSQL volume survives `docker compose down`.
-
-# 
-
-# \## View logs
-
-# 
-
-# ```powershell
-
-# docker compose logs -f
-
-# ```
-
-# 
-
-# \## Stop the application
-
-# 
-
-# ```powershell
-
-# docker compose down
-
-# ```
-
-# 
-
-# To intentionally delete the database volume and all stored notes, use `docker compose down -v`. This permanently removes the local database data.
-
-# 
-
-# \## What I learned
-
-# 
-
-# \- Building application images with Dockerfiles
-
-# \- Orchestrating multiple services with Docker Compose
-
-# \- Configuring service dependencies and health checks
-
-# \- Managing environment variables and persistent volumes
-
-# \- Testing containerized applications and publishing code with Git
-
+- Building application images with Dockerfiles
+- Running multiple services with Docker Compose
+- Using health checks and service dependencies
+- Keeping credentials out of source control
+- Persisting PostgreSQL data across container restarts
